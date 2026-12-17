@@ -39,7 +39,7 @@ class MergeRequestPollCachedWidgetEntity < IssuableEntity
   expose :metrics do |merge_request|
     metrics = build_metrics(merge_request)
 
-    MergeRequestMetricsEntity.new(metrics).as_json
+    MergeRequestMetricsEntity.new(metrics, request: request).as_json
   end
 
   expose :diverged_commits_count do |merge_request|

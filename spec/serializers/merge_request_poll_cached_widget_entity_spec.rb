@@ -112,6 +112,31 @@ RSpec.describe MergeRequestPollCachedWidgetEntity, feature_category: :code_revie
       end
     end
 
+    context 'when a project access token bot merged the merge request' do
+      let_it_be(:bot) { create(:user, :project_bot) }
+
+      before do
+        project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
+        project.add_maintainer(bot)
+        resource.mark_as_merged!
+        resource.metrics.update!(merged_by: bot)
+      end
+
+      context 'when the viewer can read the project' do
+        before do
+          project.add_developer(user)
+        end
+
+        it 'shows the bot name' do
+          expect(subject.dig(:metrics, :merged_by, :name)).to eq(bot.name)
+        end
+      end
+
+      it 'redacts the bot name for a viewer who cannot read the project' do
+        expect(subject.dig(:metrics, :merged_by, :name)).to eq('****')
+      end
+    end
+
     context 'when metrics record exists with closed data' do
       before do
         resource.close!
